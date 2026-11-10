@@ -39,3 +39,37 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+# Auto-added safety ignores
+node_modules/
+venv/
+.venv/
+env/
+__pycache__/
+.pytest_cache/
+.next/
+.turbo/
+target/
+.zig-cache/
+.zig-local-cache/
+zig-out/
+CEdev-Windows.zip_extrait/
+syncthing-main/
+com.apple.recovery.boot/
+models_gguf/
+.platformio/
+*.exe
+*.dll
+*.so
+*.dylib
+*.dmg
+*.iso
+*.pkg
+*.msi
+*.wim
+*.ipsw
+*.gguf
+*.bak
+*.log
+*.pyc
+.env
+Thumbs.db
