@@ -825,9 +825,9 @@ export default function Home() {
         /* ========================================================= */
         /*                   DASHBOARD (ACCUEIL) VIEW                */
         /* ========================================================= */
-        <div suppressHydrationWarning className="flex-1 flex flex-col bg-slate-950 overflow-y-auto custom-scrollbar">
+        <div suppressHydrationWarning className="pdf-home min-w-0 flex-1 flex flex-col overflow-y-auto custom-scrollbar">
           {/* Dashboard Header */}
-          <header className="border-b border-slate-800 bg-slate-900/80 backdrop-blur px-8 py-5 flex items-center justify-between shrink-0 sticky top-0 z-30">
+          <header className="pdf-home-toolbar border-b border-slate-800 px-8 py-5 flex items-center justify-between shrink-0 sticky top-0 z-30">
             <div className="flex items-center gap-3">
               <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-700 flex items-center justify-center text-white shadow-lg shadow-emerald-950/40">
                 <ShieldCheck className="w-6 h-6" />
@@ -876,24 +876,20 @@ export default function Home() {
           </header>
 
           {/* Dashboard Content */}
-          <main className="flex-1 max-w-6xl w-full mx-auto p-8 space-y-8">
+          <main className="pdf-home-main flex-1 max-w-6xl w-full mx-auto space-y-8">
             {/* Quick Upload Banner */}
-            <div
+            <button type="button"
               onDragOver={(e) => e.preventDefault()}
               onDrop={handleFileDrop}
-              className="p-8 rounded-2xl border-2 border-dashed border-slate-800 bg-slate-900/30 hover:border-emerald-500/50 hover:bg-emerald-950/5 transition-all text-center flex flex-col items-center justify-center cursor-pointer group"
+              className="pdf-import-zone p-5 rounded-2xl border-2 border-dashed transition-colors text-center flex flex-col items-center justify-center cursor-pointer"
               onClick={() => document.getElementById('dashboard-file-input')?.click()}
             >
-              <div className="w-12 h-12 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 flex items-center justify-center mb-3 group-hover:scale-110 transition-transform">
+              <span className="w-12 h-12 rounded-xl bg-emerald-500/10 flex items-center justify-center text-emerald-300 mb-3">
                 <UploadCloud className="w-6 h-6" />
-              </div>
-              <h2 className="text-base font-semibold text-white mb-1">
-                Déposez un nouveau document PDF ici
-              </h2>
-              <p className="text-xs text-slate-400 max-w-md">
-                Glissez-déposez ou cliquez pour parcourir. Les fichiers sont traités et conservés uniquement dans votre stockage local.
-              </p>
-            </div>
+              </span>
+              <span className="pdf-import-title font-semibold text-white mb-1">Ouvrir un PDF</span>
+              <span className="text-sm text-slate-300">Choisissez un fichier ou glissez-le ici.</span>
+            </button>
 
             {/* Document History Section */}
             <div>

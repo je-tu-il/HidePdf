@@ -8,8 +8,8 @@
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: ui-monospace, "Cascadia Code", "SFMono-Regular", Consolas, monospace;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -40,4 +40,21 @@ body {
 
 .custom-scrollbar::-webkit-scrollbar-thumb:hover {
   background: rgba(71, 85, 105, 1);
+}
+
+/* Local document workspace */
+.pdf-home { background: radial-gradient(ellipse at 50% 0%, #193029, transparent 55%), #111a19; }
+.pdf-home .pdf-home-toolbar { background: #14201df5; }
+.pdf-home .pdf-home-main { padding: clamp(14px, 4vw, 48px); }
+.pdf-import-zone {
+  width: 100%;
+  min-height: clamp(155px, 30vh, 260px);
+  background: #203630;
+  border-color: #627e74;
+}
+.pdf-import-zone:hover { background: #254239; border-color: #9adebf; }
+.pdf-import-zone:focus-visible { outline: 2px solid #a7f0d0; outline-offset: 4px; }
+.pdf-import-zone .pdf-import-title { font-size: clamp(1.15rem, 3vw, 1.65rem); line-height: 1.18; letter-spacing: -.025em; }
+@media (max-width: 600px) {
+  .pdf-home .pdf-home-toolbar { flex-wrap: wrap; gap: 12px; padding: 12px 16px; }
 }

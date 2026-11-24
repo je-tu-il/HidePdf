@@ -1,4 +1,4 @@
-import { Rect } from './redactionEngine';
+import type { Rect } from './redactionEngine';
 
 export interface SavedDoc {
   id: string;
@@ -36,54 +36,38 @@ function openDb(): Promise<IDBDatabase> {
   });
 }
 
-export async function saveDocumentToDb(doc: SavedDoc): Promise<void> {
+async function withDocumentStore<T>(
+  mode: IDBTransactionMode,
+  operation: (store: IDBObjectStore) => IDBRequest<T>
+): Promise<T> {
   const db = await openDb();
-  return new Promise((resolve, reject) => {
-    const tx = db.transaction(STORE_NAME, 'readwrite');
-    const store = tx.objectStore(STORE_NAME);
-    const req = store.put(doc);
-    req.onsuccess = () => resolve();
-    req.onerror = () => reject(req.error);
-  });
+  try {
+    return await new Promise<T>((resolve, reject) => {
+      const tx = db.transaction(STORE_NAME, mode);
+      const request = operation(tx.objectStore(STORE_NAME));
+      tx.oncomplete = () => resolve(request.result);
+      tx.onabort = () => reject(tx.error ?? request.error ?? new Error('Transaction IndexedDB annulée'));
+    });
+  } finally {
+    db.close();
+  }
+}
+
+export async function saveDocumentToDb(doc: SavedDoc): Promise<void> {
+  await withDocumentStore('readwrite', store => store.put(doc));
 }
 
 export async function getDocumentListFromDb(): Promise<SavedDocMeta[]> {
-  const db = await openDb();
-  return new Promise((resolve, reject) => {
-    const tx = db.transaction(STORE_NAME, 'readonly');
-    const store = tx.objectStore(STORE_NAME);
-    const req = store.getAll();
-
-    req.onsuccess = () => {
-      const all: SavedDoc[] = req.result || [];
-      // Sort by updatedAt descending
-      all.sort((a, b) => b.updatedAt - a.updatedAt);
-      // Return metadata without heavy pdfBytes
-      const meta = all.map(({ pdfBytes: _, ...rest }) => rest);
-      resolve(meta);
-    };
-    req.onerror = () => reject(req.error);
-  });
+  const documents: SavedDoc[] = await withDocumentStore('readonly', store => store.getAll());
+  return documents.sort((a, b) => b.updatedAt - a.updatedAt)
+    .map(({ pdfBytes: _pdfBytes, ...metadata }) => metadata);
 }
 
 export async function getDocumentFromDb(id: string): Promise<SavedDoc | null> {
-  const db = await openDb();
-  return new Promise((resolve, reject) => {
-    const tx = db.transaction(STORE_NAME, 'readonly');
-    const store = tx.objectStore(STORE_NAME);
-    const req = store.get(id);
-    req.onsuccess = () => resolve(req.result || null);
-    req.onerror = () => reject(req.error);
-  });
+  const document: SavedDoc | undefined = await withDocumentStore('readonly', store => store.get(id));
+  return document ?? null;
 }
 
 export async function deleteDocumentFromDb(id: string): Promise<void> {
-  const db = await openDb();
-  return new Promise((resolve, reject) => {
-    const tx = db.transaction(STORE_NAME, 'readwrite');
-    const store = tx.objectStore(STORE_NAME);
-    const req = store.delete(id);
-    req.onsuccess = () => resolve();
-    req.onerror = () => reject(req.error);
-  });
+  await withDocumentStore('readwrite', store => store.delete(id));
 }

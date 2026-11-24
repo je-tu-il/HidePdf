@@ -12,6 +12,9 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Bundled PDF.js distribution from upstream.
+    "public/pdf.worker.mjs",
+    "public/tesseract/**",
   ]),
 ]);
 
